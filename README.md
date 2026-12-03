@@ -1,4 +1,4 @@
-# javaprojectsooheang
+# Friendship Match Test
 
 IntelliJ에서 `src/Main.java`를 실행합니다. 첫 메뉴에서 친구 등록, 목록 조회,
 정보 관리, 궁합 테스트, 궁합 순위를 선택할 수 있습니다. `0`은 종료입니다.
