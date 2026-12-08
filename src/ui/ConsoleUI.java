@@ -109,6 +109,7 @@ public class ConsoleUI {
         if (name.isEmpty()) name = friend.getName();
         String date = dateInput("새 생년월일 (Enter: 유지, -: 삭제): ", true);
         if (date == null) return;
+        // 수정 화면에서 Enter는 기존 값 유지, -는 등록한 값 삭제를 뜻한다. MBTI에도 같은 규칙을 쓴다.
         LocalDate newDate = date.isEmpty() ? friend.getBirthDate() : date.equals("-") ? null : LocalDate.parse(date);
         String mbti = mbtiInput("새 MBTI (Enter: 유지, -: 삭제): ", true);
         if (mbti == null) return;
@@ -132,6 +133,7 @@ public class ConsoleUI {
             String number = read("번호 선택 (0: 취소): ");
             if (number == null || number.equals("0")) return null;
             try {
+                // 화면 번호는 1부터, 검색 결과 목록의 위치는 0부터 시작한다.
                 int index = Integer.parseInt(number) - 1;
                 if (index >= 0 && index < matches.size()) return matches.get(index);
             } catch (NumberFormatException ignored) { }
@@ -167,6 +169,7 @@ public class ConsoleUI {
             b = directPerson(type, "두 번째");
             if (b == null) return;
         } else { System.out.println("메뉴 번호를 확인해 주세요."); return; }
+        // 직접 입력과 친구 선택 모두 두 Person을 준비한다. 여기서는 검사 종류만 골라 같은 calculate 메서드를 호출한다.
         CompatibilityTest test = type.equals("1") ? new NameCompatibilityTest()
                 : type.equals("2") ? new MbtiCompatibilityTest(mbtiData) : new BirthCompatibilityTest();
         CompatibilityResult result = test.calculate(a, b);
@@ -245,6 +248,7 @@ public class ConsoleUI {
     }
     private String read(String prompt) {
         System.out.print(prompt);
+        // Enter만 누르면 빈 문자열, 입력 자체가 끝나면 null이다. 메뉴는 null을 받으면 입력을 중단한다.
         return scanner.hasNextLine() ? scanner.nextLine().trim() : null;
     }
 }

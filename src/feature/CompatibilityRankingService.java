@@ -21,6 +21,7 @@ public class CompatibilityRankingService {
                 Friend a = friends.get(i), b = friends.get(j);
                 // 생년월일 점수에는 두 날짜가 모두 필요하므로 날짜가 빠진 조합만 건너뛴다.
                 if (birth && (a.getBirthDate() == null || b.getBirthDate() == null)) continue;
+                // 한 쌍 안에서도 이름과 ID 순서를 맞춰, 친구 등록 순서가 바뀌어도 같은 쪽에 표시한다.
                 if (compareFriend(a, b) > 0) { Friend temp = a; a = b; b = temp; }
                 int score = test.calculate(a.toPerson(), b.toPerson()).getScore();
                 result.add(new Ranking(a, b, score));
@@ -28,9 +29,8 @@ public class CompatibilityRankingService {
         }
         // 점수가 높은 조합부터 정렬하고, 동점이면 두 친구의 이름과 ID 순서로 표시한다.
         result.sort(this::compare);
-        // 같은 점수는 공동 순위, 다음 점수는 앞에 나온 조합 수만큼 순위를 건너뛴다.
+        // 바로 앞과 동점이면 앞의 순위를 이어받는다. 예를 들어 90점, 90점, 80점은 1위, 1위, 3위다.
         for (int i = 0; i < result.size(); i++) {
-            // 예를 들어 90점, 90점, 80점이면 순위는 1위, 1위, 3위다.
             result.get(i).rank = i > 0 && result.get(i).score == result.get(i - 1).score ? result.get(i - 1).rank : i + 1;
         }
         return result;

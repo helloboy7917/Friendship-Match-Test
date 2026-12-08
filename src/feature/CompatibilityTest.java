@@ -9,7 +9,8 @@ public abstract class CompatibilityTest {
         if (digitsA == null || digitsB == null || digitsA.length + digitsB.length < 2) {
             throw new IllegalArgumentException("계산하려면 숫자가 두 개 이상 필요합니다.");
         }
-        // 숫자 배열을 사전순으로 배치하면 입력 순서와 상관없이 같은 점수가 나온다.
+        // 처음 다른 위치의 숫자가 작은 배열을 먼저 둔다. 앞부분이 모두 같으면 짧은 배열이 먼저다.
+        // 이렇게 시작 순서를 정해 두면 두 사람을 반대로 입력해도 같은 점수가 나온다.
         if (Arrays.compare(digitsA, digitsB) > 0) {
             int[] temp = digitsA;
             digitsA = digitsB;

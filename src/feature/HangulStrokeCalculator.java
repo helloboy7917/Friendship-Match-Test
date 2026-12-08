@@ -7,17 +7,17 @@ public class HangulStrokeCalculator {
     protected static final int[] namehuk3 = {0, 2, 4, 4, 2, 5, 5, 3, 5, 7, 9, 9, 7, 9, 9, 8, 4, 4, 6, 2, 4, 1, 3, 4, 3, 4, 4, 3};
 
     public static int get_Namehuk(char n){
-        int code = n - 44032;//'가' 를 기준으로 뺌
+        int code = n - 44032; // 유니코드에서 ‘가’의 값은 44032이므로 ‘가’부터 몇 번째 음절인지 구한다.
         if (code<0 || code>11171){
-            return 0;//한글이 아닌 경우 0을 반환
+            return 0; // ‘가’~‘힣’ 밖의 문자(예: ㄱ, A)는 획수 합에 0을 더한다.
         }
 
         // 완성형 한글은 초성 하나마다 중성 21개 × 종성 28가지가 반복된다.
         // 588로 나눈 몫이 초성 번호이고, 남은 범위를 28개씩 나누면 중성과 종성 번호가 나온다.
         // 종성 번호 0은 받침이 없는 경우이므로 세 번째 표의 첫 값은 0이다.
-        int cho = code/588;//초성 구하기
-        int jung = (code%588)/28;//중성 구하기
-        int jong = code%28;//종성 구하기
+        int cho = code/588;
+        int jung = (code%588)/28;
+        int jong = code%28;
 
         return namehuk1[cho] + namehuk2[jung] + namehuk3[jong];
     }

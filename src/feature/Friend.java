@@ -20,7 +20,6 @@ public class Friend {
     public LocalDate getBirthDate() { return birthDate; }
     public String getMbti() { return mbti; }
 
-    // 저장된 친구의 정보를 기존 궁합 계산용 Person 객체로 전달한다.
     // 저장에 쓰는 ID는 친구 선택에만 필요하다. 이름·생년월일·MBTI를 계산용 객체에 옮긴다.
     public Person toPerson() {
         Person person = new Person(name, birthDate);

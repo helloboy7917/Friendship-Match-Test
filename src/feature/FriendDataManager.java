@@ -55,7 +55,7 @@ public class FriendDataManager {
             Store loaded = gson.fromJson(json, Store.class);
             if (loaded == null || loaded.friends == null || loaded.nextId < 1) throw new IOException("친구 파일 형식이 올바르지 않습니다.");
             // 모든 친구의 ID가 발급 범위 안에 있고 이름이 있는지 검사한다.
-            // 앞서 읽은 친구와 ID가 겹치는지도 확인한 다음에만 목록 전체를 채택한다.
+            // seenIds.add가 false이면 앞에서 이미 읽은 ID다. 이때는 파일 전체를 잘못된 데이터로 처리한다.
             HashSet<Integer> seenIds = new HashSet<>();
             for (Friend f : loaded.friends) {
                 if (f == null || f.getId() < 1 || f.getId() >= loaded.nextId || f.getName() == null || f.getName().trim().isEmpty())
