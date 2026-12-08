@@ -1,3 +1,5 @@
+package feature;
+
 import com.google.gson.Gson;
 import com.google.gson.JsonParseException;
 import java.io.IOException;
@@ -8,11 +10,12 @@ import java.io.UncheckedIOException;
 import java.nio.charset.StandardCharsets;
 import java.util.Locale;
 
-/** Lazily loads the bundled data once for this manager and reuses it. */
+/** MBTI 유형의 유효성을 검사하고 조합별 설명을 조회한다. */
 public class MbtiDataManager {
     private MbtiCompatibilityData data;
 
     private synchronized MbtiCompatibilityData data() {
+        // 첫 조회 때만 파일을 열고, 구조 확인이 끝난 데이터를 필드에 보관해 다음 조회에서 재사용한다.
         if (data == null) {
             try (InputStream stream = MbtiDataManager.class.getResourceAsStream("/mbti_compatibility.json")) {
                 if (stream == null) throw new IOException("MBTI JSON 리소스를 찾을 수 없습니다.");
@@ -33,6 +36,7 @@ public class MbtiDataManager {
     }
 
     public static String normalizeType(String type) {
+        // 양쪽 공백을 제거하고 대문자로 통일해 입력값과 JSON에 기록된 유형 이름을 같은 기준으로 비교한다.
         return type == null ? "" : type.trim().toUpperCase(Locale.ROOT);
     }
 

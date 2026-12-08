@@ -1,3 +1,5 @@
+package feature;
+
 import com.google.gson.Gson;
 import com.google.gson.GsonBuilder;
 import com.google.gson.JsonParseException;
@@ -15,6 +17,7 @@ import java.nio.file.Path;
 import java.nio.file.StandardCopyOption;
 import java.time.LocalDate;
 import java.util.ArrayList;
+import java.util.HashSet;
 
 public class FriendDataManager {
     private final Path path;
@@ -22,6 +25,7 @@ public class FriendDataManager {
     private final MbtiDataManager mbtiData = new MbtiDataManager();
     private Store store;
 
+    // 파일 하나에 친구 목록과 다음에 발급할 ID를 함께 보관한다. 삭제된 친구의 ID도 다시 쓰지 않는다.
     private static class Store {
         int nextId = 1;
         ArrayList<Friend> friends = new ArrayList<>();
@@ -50,11 +54,13 @@ public class FriendDataManager {
                 throw new IOException("친구 파일 형식이 올바르지 않습니다.");
             Store loaded = gson.fromJson(json, Store.class);
             if (loaded == null || loaded.friends == null || loaded.nextId < 1) throw new IOException("친구 파일 형식이 올바르지 않습니다.");
-            for (int i = 0; i < loaded.friends.size(); i++) {
-                Friend f = loaded.friends.get(i);
+            // 모든 친구의 ID가 발급 범위 안에 있고 이름이 있는지 검사한다.
+            // 앞서 읽은 친구와 ID가 겹치는지도 확인한 다음에만 목록 전체를 채택한다.
+            HashSet<Integer> seenIds = new HashSet<>();
+            for (Friend f : loaded.friends) {
                 if (f == null || f.getId() < 1 || f.getId() >= loaded.nextId || f.getName() == null || f.getName().trim().isEmpty())
                     throw new IOException("친구 파일에 잘못된 정보가 있습니다.");
-                for (int j = 0; j < i; j++) if (loaded.friends.get(j).getId() == f.getId()) throw new IOException("친구 ID가 중복됩니다.");
+                if (!seenIds.add(f.getId())) throw new IOException("친구 ID가 중복됩니다.");
             }
             store = loaded;
         } catch (JsonParseException | IllegalArgumentException e) {
@@ -71,6 +77,7 @@ public class FriendDataManager {
         Files.move(temp, absolute, StandardCopyOption.REPLACE_EXISTING);
     }
 
+    // 목록을 복사해 반환하므로 화면에서 항목을 정렬하거나 지워도 저장 목록에는 영향을 주지 않는다.
     public ArrayList<Friend> getFriends() { return new ArrayList<>(store.friends); }
 
     // 같은 이름이 여럿일 수 있으므로 일치하는 친구를 모두 반환한다.
@@ -87,6 +94,7 @@ public class FriendDataManager {
 
     public void add(String name, LocalDate date, String mbti) throws IOException {
         validate(name, date, mbti);
+        // 변경은 복사본에 적용한다. 파일 쓰기가 실패해도 현재 목록과 다음 ID는 그대로 유지된다.
         Store updated = copy();
         updated.friends.add(new Friend(updated.nextId++, name.trim(), date, normalize(mbti)));
         saveChanges(updated);
@@ -97,6 +105,7 @@ public class FriendDataManager {
         int index = findIndex(id);
         if (index < 0) throw new IllegalArgumentException("친구를 찾을 수 없습니다.");
         Store updated = copy();
+        // 친구를 새 객체로 교체하되 ID를 유지해 이름이 바뀌어도 같은 사람으로 식별한다.
         updated.friends.set(index, new Friend(id, name.trim(), date, normalize(mbti)));
         saveChanges(updated);
     }

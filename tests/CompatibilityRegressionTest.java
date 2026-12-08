@@ -1,3 +1,12 @@
+import feature.BirthCompatibilityTest;
+import feature.CompatibilityResult;
+import feature.CompatibilityTest;
+import feature.MbtiCompatibilityData;
+import feature.MbtiCompatibilityTest;
+import feature.MbtiDataManager;
+import feature.NameCompatibilityTest;
+import feature.Person;
+import ui.ConsoleUI;
 import static org.junit.Assert.*;
 import java.io.ByteArrayInputStream;
 import java.io.ByteArrayOutputStream;

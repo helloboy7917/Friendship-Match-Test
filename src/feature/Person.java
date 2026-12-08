@@ -1,5 +1,8 @@
+package feature;
+
 import java.time.LocalDate;
 
+// 직접 입력한 사람과 저장된 친구를 같은 형태로 계산기에 전달한다. 검사에 필요한 정보만 채워도 된다.
 public class Person {
     private String name;
     private String mbti;

@@ -1,3 +1,11 @@
+import feature.BirthCompatibilityTest;
+import feature.CompatibilityRankingService;
+import feature.CompatibilityTest;
+import feature.Friend;
+import feature.FriendDataManager;
+import feature.NameCompatibilityTest;
+import feature.Person;
+import ui.ConsoleUI;
 import static org.junit.Assert.*;
 import java.io.ByteArrayInputStream;
 import java.io.ByteArrayOutputStream;

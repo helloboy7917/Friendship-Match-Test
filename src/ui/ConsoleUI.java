@@ -1,3 +1,16 @@
+package ui;
+
+import feature.BirthCompatibilityTest;
+import feature.CompatibilityRankingService;
+import feature.CompatibilityResult;
+import feature.CompatibilityTest;
+import feature.Friend;
+import feature.FriendDataManager;
+import feature.MbtiCompatibilityTest;
+import feature.MbtiDataManager;
+import feature.NameCompatibilityTest;
+import feature.Person;
+
 import java.io.IOException;
 import java.io.UncheckedIOException;
 import java.nio.file.Paths;
@@ -221,6 +234,7 @@ public class ConsoleUI {
             System.out.println("올바른 날짜를 YYYY-MM-DD 형식으로 입력해 주세요.");
         }
     }
+
     private String mbtiInput(String prompt, boolean optional) {
         while (true) {
             String value = read(prompt);

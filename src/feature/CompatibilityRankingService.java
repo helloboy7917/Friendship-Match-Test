@@ -1,3 +1,5 @@
+package feature;
+
 import java.util.ArrayList;
 import java.util.List;
 
@@ -17,20 +19,18 @@ public class CompatibilityRankingService {
         for (int i = 0; i < friends.size(); i++) {
             for (int j = i + 1; j < friends.size(); j++) {
                 Friend a = friends.get(i), b = friends.get(j);
+                // 생년월일 점수에는 두 날짜가 모두 필요하므로 날짜가 빠진 조합만 건너뛴다.
                 if (birth && (a.getBirthDate() == null || b.getBirthDate() == null)) continue;
                 if (compareFriend(a, b) > 0) { Friend temp = a; a = b; b = temp; }
                 int score = test.calculate(a.toPerson(), b.toPerson()).getScore();
                 result.add(new Ranking(a, b, score));
             }
         }
-        // 높은 점수 우선, 동점이면 이름과 ID 순서로 선택 정렬한다.
-        for (int i = 0; i < result.size(); i++) {
-            int best = i;
-            for (int j = i + 1; j < result.size(); j++) if (compare(result.get(j), result.get(best)) < 0) best = j;
-            Ranking temp = result.get(i); result.set(i, result.get(best)); result.set(best, temp);
-        }
+        // 점수가 높은 조합부터 정렬하고, 동점이면 두 친구의 이름과 ID 순서로 표시한다.
+        result.sort(this::compare);
         // 같은 점수는 공동 순위, 다음 점수는 앞에 나온 조합 수만큼 순위를 건너뛴다.
         for (int i = 0; i < result.size(); i++) {
+            // 예를 들어 90점, 90점, 80점이면 순위는 1위, 1위, 3위다.
             result.get(i).rank = i > 0 && result.get(i).score == result.get(i - 1).score ? result.get(i - 1).rank : i + 1;
         }
         return result;

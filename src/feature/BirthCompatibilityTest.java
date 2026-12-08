@@ -1,3 +1,5 @@
+package feature;
+
 
 import java.time.LocalDate;
 import java.time.format.DateTimeFormatter;
@@ -15,12 +17,9 @@ public class BirthCompatibilityTest extends CompatibilityTest {
         if (date == null || date.getYear() < 1 || date.getYear() > 9999) {
             throw new IllegalArgumentException("생년월일은 0001년부터 9999년 사이여야 합니다.");
         }
+        // 2007-03-15를 20070315로 바꾸면 월과 일 앞의 0도 한 자리로 보존된다.
+        // 각 문자에서 문자 0의 코드값을 빼면 공통 점수 계산기에 전달할 정수 한 자리가 된다.
         String formatted = date.format(DateTimeFormatter.BASIC_ISO_DATE);
-        int[] digits = new int[8];
-        if (formatted.length() != digits.length) {
-            throw new IllegalArgumentException("생년월일은 8자리여야 합니다.");
-        }
-        for (int i = 0; i < digits.length; i++) digits[i] = formatted.charAt(i) - '0';
-        return digits;
+        return formatted.chars().map(character -> character - '0').toArray();
     }
 }

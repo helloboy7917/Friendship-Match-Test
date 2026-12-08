@@ -1,7 +1,10 @@
+package feature;
+
 import java.util.List;
 import java.util.Objects;
 
 /** A score or descriptive compatibility result. A missing score is represented by null. */
+// 이름과 생년월일 검사는 점수를, MBTI 검사는 좋은 점과 주의할 점 목록을 이 객체에 담아 화면에 전달한다.
 public final class CompatibilityResult {
     private final Integer score;
     private final List<String> goodPoints;
