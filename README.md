@@ -1,4 +1,3 @@
-<<<<<<< HEAD
 # 친구 궁합 테스트
 =======
 # Friendship Match Test
