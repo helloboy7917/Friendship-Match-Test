@@ -6,6 +6,7 @@ import java.time.LocalDate;
 public class Friend {
     private int id;
     private String name;
+    // 생년월일과 MBTI는 선택 항목이다. 등록할 때 생략하면 null로 보관하고 화면에 미등록으로 표시한다.
     private LocalDate birthDate;
     private String mbti;
 

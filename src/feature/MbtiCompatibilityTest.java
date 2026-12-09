@@ -2,6 +2,7 @@ package feature;
 
 import java.util.Objects;
 
+// 두 유형을 확인한 뒤 JSON에 있는 조합별 설명을 가져와 좋은 점과 주의할 점으로 반환한다.
 public class MbtiCompatibilityTest extends CompatibilityTest {
     private final MbtiDataManager dataManager;
 

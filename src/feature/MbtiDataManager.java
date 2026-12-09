@@ -41,7 +41,12 @@ public class MbtiDataManager {
     }
 
     public boolean isValidType(String type) {
-        return data().types.containsKey(normalizeType(type));
+        return hasNormalizedType(normalizeType(type));
+    }
+
+    // 등록·수정 과정에서 이미 대문자로 정리한 유형은 다시 변환하지 않고 유형 표에서 바로 찾는다.
+    boolean hasNormalizedType(String type) {
+        return data().types.containsKey(type);
     }
 
     public MbtiCompatibilityData.Combination getCombination(String key) {

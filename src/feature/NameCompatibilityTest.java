@@ -1,5 +1,6 @@
 package feature;
 
+// 두 이름을 각각 글자별 획수 배열로 바꾸고, 그 두 배열을 부모 클래스의 공통 점수 계산에 넘긴다.
 public class NameCompatibilityTest extends CompatibilityTest {
 
     @Override

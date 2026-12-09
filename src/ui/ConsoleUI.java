@@ -13,20 +13,23 @@ import feature.Person;
 
 import java.io.IOException;
 import java.io.UncheckedIOException;
-import java.nio.file.Paths;
 import java.nio.file.Path;
 import java.time.LocalDate;
 import java.time.format.DateTimeParseException;
 import java.util.ArrayList;
+import java.util.List;
 import java.util.Scanner;
 
+// 사용자의 입력을 읽고 기능 클래스에 전달한 뒤, 돌아온 결과를 콘솔에 표시한다.
 public class ConsoleUI {
+    private enum InputMode { REQUIRED, OPTIONAL, EDIT }
+
     private final Scanner scanner = new Scanner(System.in);
     private final MbtiDataManager mbtiData = new MbtiDataManager();
     private final Path friendsPath;
     private FriendDataManager friends;
 
-    public ConsoleUI() { this(Paths.get("data/friends.json")); }
+    public ConsoleUI() { this(Path.of("data/friends.json")); }
     public ConsoleUI(Path friendsPath) { this.friendsPath = friendsPath; }
 
     public void start() {
@@ -49,12 +52,12 @@ public class ConsoleUI {
             if (choice == null || choice.equals("0")) return;
             try {
                 switch (choice) {
-                    case "1": register(); break;
-                    case "2": listFriends(); break;
-                    case "3": manage(); break;
-                    case "4": compatibility(); break;
-                    case "5": ranking(); break;
-                    default: System.out.println("메뉴 번호를 다시 입력해 주세요.");
+                    case "1" -> register();
+                    case "2" -> listFriends();
+                    case "3" -> manage();
+                    case "4" -> compatibility();
+                    case "5" -> ranking();
+                    default -> System.out.println("메뉴 번호를 다시 입력해 주세요.");
                 }
             } catch (IOException | IllegalArgumentException | IllegalStateException | UncheckedIOException e) {
                 System.out.println("작업을 완료할 수 없습니다: " + e.getMessage());
@@ -62,13 +65,14 @@ public class ConsoleUI {
         }
     }
 
+    // 이름은 필수이고 생년월일과 MBTI는 생략할 수 있다. 세 입력을 모두 받은 뒤에만 저장을 요청한다.
     private void register() throws IOException {
         System.out.println("\n---------- 친구 등록 ----------");
         String name = required("이름: ");
         if (name == null) return;
-        String date = dateInput("생년월일 (YYYY-MM-DD, 생략 가능): ", true);
+        String date = dateInput("생년월일 (YYYY-MM-DD, 생략 가능): ", InputMode.OPTIONAL);
         if (date == null) return;
-        String mbti = mbtiInput("MBTI (생략 가능): ", true);
+        String mbti = mbtiInput("MBTI (생략 가능): ", InputMode.OPTIONAL);
         if (mbti == null) return;
         friends.add(name, date.isEmpty() ? null : LocalDate.parse(date), mbti);
         System.out.println("\n  [완료] 친구 등록이 완료되었습니다.");
@@ -87,10 +91,11 @@ public class ConsoleUI {
                 + (f.getMbti() == null ? "미등록" : f.getMbti()));
     }
 
+    // 조회·수정·삭제 모두 먼저 이름으로 친구를 고른다. 수정과 삭제는 선택한 친구의 ID를 사용한다.
     private void manage() throws IOException {
-        String action = read("\n---------- 친구 정보 관리 ----------\n  1. 상세 조회\n  2. 수정\n  3. 삭제\n  0. 돌아가기\n\n  메뉴 선택 > ");
+        String action = readMenu("친구 정보 관리", "상세 조회", "수정", "삭제");
         if (action == null || action.equals("0")) return;
-        if (!action.equals("1") && !action.equals("2") && !action.equals("3")) {
+        if (!List.of("1", "2", "3").contains(action)) {
             System.out.println("메뉴 번호를 다시 입력해 주세요."); return;
         }
         Friend friend = selectFriend("친구 이름: ");
@@ -98,7 +103,7 @@ public class ConsoleUI {
         if (action.equals("1")) { printFriend(friend); return; }
         if (action.equals("3")) {
             String confirm = read("정말 삭제하시겠습니까? (y/n): ");
-            if (confirm != null && confirm.equalsIgnoreCase("y")) {
+            if ("y".equalsIgnoreCase(confirm)) {
                 friends.delete(friend.getId()); System.out.println("친구를 삭제했습니다.");
             }
             return;
@@ -107,11 +112,11 @@ public class ConsoleUI {
         String name = read("새 이름 (Enter: 유지): ");
         if (name == null) return;
         if (name.isEmpty()) name = friend.getName();
-        String date = dateInput("새 생년월일 (Enter: 유지, -: 삭제): ", true);
+        String date = dateInput("새 생년월일 (Enter: 유지, -: 삭제): ", InputMode.EDIT);
         if (date == null) return;
         // 수정 화면에서 Enter는 기존 값 유지, -는 등록한 값 삭제를 뜻한다. MBTI에도 같은 규칙을 쓴다.
         LocalDate newDate = date.isEmpty() ? friend.getBirthDate() : date.equals("-") ? null : LocalDate.parse(date);
-        String mbti = mbtiInput("새 MBTI (Enter: 유지, -: 삭제): ", true);
+        String mbti = mbtiInput("새 MBTI (Enter: 유지, -: 삭제): ", InputMode.EDIT);
         if (mbti == null) return;
         String newMbti = mbti.isEmpty() ? friend.getMbti() : mbti.equals("-") ? null : mbti;
         friends.update(friend.getId(), name, newDate, newMbti);
@@ -142,10 +147,10 @@ public class ConsoleUI {
     }
 
     private void compatibility() {
-        String type = read("\n---------- 궁합 테스트 ----------\n  1. 이름 획수 궁합\n  2. MBTI 궁합\n  3. 생년월일 궁합\n  0. 돌아가기\n\n  메뉴 선택 > ");
+        String type = readMenu("궁합 테스트", "이름 획수 궁합", "MBTI 궁합", "생년월일 궁합");
         if (type == null || type.equals("0")) return;
-        if (!type.equals("1") && !type.equals("2") && !type.equals("3")) { System.out.println("메뉴 번호를 확인해 주세요."); return; }
-        String method = read("\n---------- 검사 방식 선택 ----------\n  1. 직접 정보 입력\n  2. 등록된 친구 정보 사용\n  0. 돌아가기\n\n  메뉴 선택 > ");
+        if (!List.of("1", "2", "3").contains(type)) { System.out.println("메뉴 번호를 확인해 주세요."); return; }
+        String method = readMenu("검사 방식 선택", "직접 정보 입력", "등록된 친구 정보 사용");
         if (method == null || method.equals("0")) return;
         Person a, b;
         if (method.equals("2")) {
@@ -178,16 +183,17 @@ public class ConsoleUI {
         printResult(result);
     }
 
+    // 직접 입력한 정보는 이번 검사에만 쓴다. MBTI 검사는 유형만, 생년월일 검사는 이름과 날짜를 받는다.
     private Person directPerson(String type, String label) {
         if (type.equals("2")) {
-            String mbti = mbtiInput(label + " MBTI: ", false);
+            String mbti = mbtiInput(label + " MBTI: ", InputMode.REQUIRED);
             return mbti == null ? null : Person.withMbti(mbti);
         }
         String name = required(label + " 이름: ");
         if (name == null) return null;
         Person person = new Person(name);
         if (type.equals("3")) {
-            String date = dateInput(label + " 생년월일 (YYYY-MM-DD): ", false);
+            String date = dateInput(label + " 생년월일 (YYYY-MM-DD): ", InputMode.REQUIRED);
             if (date == null) return null;
             person.setBirthDate(LocalDate.parse(date));
         }
@@ -196,18 +202,19 @@ public class ConsoleUI {
 
     private void printResult(CompatibilityResult result) {
         if (result.getScore() != null) System.out.println("\n  ★ 궁합 점수: " + result.getScore() + "점 ★");
-        if (!result.getGoodPoints().isEmpty()) {
-            System.out.println("\n  [ 좋은 점: ]");
-            for (String point : result.getGoodPoints()) System.out.println("- " + point);
-        }
-        if (!result.getCautionPoints().isEmpty()) {
-            System.out.println("\n  [ 주의할 점: ]");
-            for (String point : result.getCautionPoints()) System.out.println("- " + point);
-        }
+        printPoints("좋은 점", result.getGoodPoints());
+        printPoints("주의할 점", result.getCautionPoints());
     }
 
+    private void printPoints(String title, List<String> points) {
+        if (points.isEmpty()) return;
+        System.out.println("\n  [ " + title + ": ]");
+        for (String point : points) System.out.println("- " + point);
+    }
+
+    // 기능 클래스가 전체 조합의 순위를 매기면 화면에서는 그중 앞의 10개 조합까지만 출력한다.
     private void ranking() {
-        String choice = read("\n---------- 궁합 순위 ----------\n  1. 이름 궁합 순위\n  2. 생년월일 궁합 순위\n  0. 돌아가기\n\n  메뉴 선택 > ");
+        String choice = readMenu("궁합 순위", "이름 궁합 순위", "생년월일 궁합 순위");
         if (choice == null || choice.equals("0")) return;
         if (!choice.equals("1") && !choice.equals("2")) { System.out.println("메뉴 번호를 확인해 주세요."); return; }
         ArrayList<CompatibilityRankingService.Ranking> rows = new CompatibilityRankingService().calculate(friends.getFriends(), choice.equals("2"));
@@ -220,6 +227,14 @@ public class ConsoleUI {
         }
     }
 
+    private String readMenu(String title, String... options) {
+        System.out.println("\n---------- " + title + " ----------");
+        for (int i = 0; i < options.length; i++) {
+            System.out.println("  " + (i + 1) + ". " + options[i]);
+        }
+        return read("  0. 돌아가기\n\n  메뉴 선택 > ");
+    }
+
     private String required(String prompt) {
         while (true) {
             String value = read(prompt);
@@ -227,10 +242,18 @@ public class ConsoleUI {
             System.out.println("값을 입력해 주세요.");
         }
     }
-    private String dateInput(String prompt, boolean optional) {
+
+    // 입력이 끝나면 호출한 화면으로 돌아간다. 빈칸은 선택 입력에서, 삭제 기호는 수정 화면에서 허용한다.
+    private boolean acceptWithoutValidation(String value, InputMode mode) {
+        return value == null || (mode != InputMode.REQUIRED && value.isEmpty())
+                || (mode == InputMode.EDIT && value.equals("-"));
+    }
+
+    // 형식과 실제 날짜를 함께 확인한다. 예를 들어 2007-02-30은 자릿수가 맞아도 없는 날짜라 다시 입력받는다.
+    private String dateInput(String prompt, InputMode mode) {
         while (true) {
             String value = read(prompt);
-            if (value == null || (optional && (value.isEmpty() || (prompt.contains("삭제") && value.equals("-"))))) return value;
+            if (acceptWithoutValidation(value, mode)) return value;
             try {
                 if (value.matches("[0-9]{4}-[0-9]{2}-[0-9]{2}") && LocalDate.parse(value).getYear() >= 1) return value;
             } catch (DateTimeParseException ignored) { }
@@ -238,10 +261,10 @@ public class ConsoleUI {
         }
     }
 
-    private String mbtiInput(String prompt, boolean optional) {
+    private String mbtiInput(String prompt, InputMode mode) {
         while (true) {
             String value = read(prompt);
-            if (value == null || (optional && (value.isEmpty() || (prompt.contains("삭제") && value.equals("-"))))) return value;
+            if (acceptWithoutValidation(value, mode)) return value;
             if (mbtiData.isValidType(value)) return MbtiDataManager.normalizeType(value);
             System.out.println("올바른 MBTI 유형을 입력해 주세요. 예: INFP, ESTJ");
         }

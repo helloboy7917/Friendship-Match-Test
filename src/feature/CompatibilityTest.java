@@ -2,6 +2,7 @@ package feature;
 
 import java.util.Arrays;
 
+// 세 검사 모두 두 Person을 받아 CompatibilityResult를 돌려준다. 아래의 숫자 계산은 이름·생년월일 검사에서 함께 쓴다.
 public abstract class CompatibilityTest {
     public abstract CompatibilityResult calculate(Person a, Person b);
 
@@ -27,6 +28,7 @@ public abstract class CompatibilityTest {
         // 각 줄은 이전 줄보다 한 칸 짧다. 왼쪽부터 덮어쓰면 오른쪽 이웃은 아직 이전 줄의 값이다.
         for (int length = digits.length; length > 2; length--) {
             for (int i = 0; i < length - 1; i++) {
+                // 예를 들어 8 + 7 = 15이면 % 10으로 일의 자리 5만 다음 줄에 남긴다.
                 digits[i] = (digits[i] + digits[i + 1]) % 10;
             }
         }

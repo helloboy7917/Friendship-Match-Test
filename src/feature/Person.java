@@ -17,6 +17,7 @@ public class Person {
         this.birthDate = birthDate;
     }
 
+    // MBTI 직접 검사에서는 이름을 묻지 않으므로 유형만 채운 Person을 만든다.
     public static Person withMbti(String mbti) {
         Person person = new Person(null);
         person.setMbti(mbti);

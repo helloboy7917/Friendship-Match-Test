@@ -4,6 +4,7 @@ import java.util.ArrayList;
 import java.util.List;
 
 public class CompatibilityRankingService {
+    // 순위표 한 줄에 들어갈 두 친구와 점수를 묶는다. rank는 모든 조합을 정렬한 뒤에 정한다.
     public static class Ranking {
         public final Friend first;
         public final Friend second;

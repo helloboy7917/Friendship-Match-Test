@@ -1,7 +1,6 @@
 package feature;
 
 import java.util.List;
-import java.util.Objects;
 
 /** 이름·생년월일 검사는 점수를 담는다. MBTI 검사는 점수를 null로 두고 좋은 점과 주의할 점을 담는다. */
 public final class CompatibilityResult {
@@ -11,8 +10,9 @@ public final class CompatibilityResult {
 
     public CompatibilityResult(Integer score, List<String> goodPoints, List<String> cautionPoints) {
         this.score = score;
-        this.goodPoints = List.copyOf(Objects.requireNonNull(goodPoints));
-        this.cautionPoints = List.copyOf(Objects.requireNonNull(cautionPoints));
+        // 설명 목록을 수정할 수 없는 형태로 복사해, 원본 목록을 바꿔도 이미 만든 검사 결과는 유지된다.
+        this.goodPoints = List.copyOf(goodPoints);
+        this.cautionPoints = List.copyOf(cautionPoints);
     }
 
     public static CompatibilityResult forScore(int score) {

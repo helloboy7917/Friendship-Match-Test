@@ -9,6 +9,7 @@ public class MbtiCompatibilityData {
     public Map<String, MbtiType> types;
     public Map<String, Combination> combinations;
 
+    // 데이터 전체의 제목, 유형 수, 조합 키 형식처럼 파일 자체를 설명하는 정보다.
     public static class Meta {
         public String title;
         public String description;
@@ -18,6 +19,7 @@ public class MbtiCompatibilityData {
         public String notice;
     }
 
+    // 한 유형의 성격 설명·강점·주의점을 담는다. 두 유형 사이의 궁합 설명은 아래 Combination에 담긴다.
     public static class MbtiType {
         public String description;
         public String strength;

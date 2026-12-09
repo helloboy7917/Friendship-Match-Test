@@ -2,6 +2,7 @@ package feature;
 
 public class HangulStrokeCalculator {
 
+    // 아래 세 표는 차례대로 초성·중성·종성의 획수다. 예를 들어 ‘가’는 각 표의 첫 값인 2 + 2 + 0으로 4획이다.
     protected static final int[] namehuk1 = {2, 4, 2, 3, 6, 5, 4, 4, 8, 2, 4, 1, 3, 6, 4, 3, 4, 4, 3};
     protected static final int[] namehuk2 = {2, 3, 3, 4, 2, 3, 3, 4, 2, 4, 5, 3, 3, 2, 4, 5, 3, 3, 1, 2, 1};
     protected static final int[] namehuk3 = {0, 2, 4, 4, 2, 5, 5, 3, 5, 7, 9, 9, 7, 9, 9, 8, 4, 4, 6, 2, 4, 1, 3, 4, 3, 4, 4, 3};

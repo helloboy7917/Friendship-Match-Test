@@ -19,6 +19,7 @@ import java.time.LocalDate;
 import java.util.ArrayList;
 import java.util.HashSet;
 
+// 친구 목록과 다음 ID를 JSON 파일에서 읽고, 등록·수정·삭제가 끝날 때마다 같은 파일에 저장한다.
 public class FriendDataManager {
     private final Path path;
     private final Gson gson;
@@ -43,8 +44,7 @@ public class FriendDataManager {
 
     private void load() throws IOException {
         if (Files.notExists(path)) {
-            store = new Store();
-            save(store);
+            save(new Store());
             return;
         }
         // 오류가 발생하면 빈 목록으로 덮어쓰지 않고 호출자에게 알린다.
@@ -75,6 +75,8 @@ public class FriendDataManager {
         // 먼저 임시 파일에 저장한 뒤 기존 파일을 교체한다.
         try (Writer writer = Files.newBufferedWriter(temp, StandardCharsets.UTF_8)) { gson.toJson(updated, writer); }
         Files.move(temp, absolute, StandardCopyOption.REPLACE_EXISTING);
+        // 파일 교체까지 성공한 목록만 화면에 반영한다.
+        store = updated;
     }
 
     // 목록을 복사해 반환하므로 화면에서 항목을 정렬하거나 지워도 저장 목록에는 영향을 주지 않는다.
@@ -93,21 +95,22 @@ public class FriendDataManager {
     }
 
     public void add(String name, LocalDate date, String mbti) throws IOException {
-        validate(name, date, mbti);
+        Friend friend = validatedFriend(store.nextId, name, date, mbti);
         // 변경은 복사본에 적용한다. 파일 쓰기가 실패해도 현재 목록과 다음 ID는 그대로 유지된다.
         Store updated = copy();
-        updated.friends.add(new Friend(updated.nextId++, name.trim(), date, normalize(mbti)));
-        saveChanges(updated);
+        updated.friends.add(friend);
+        updated.nextId++;
+        save(updated);
     }
 
     public void update(int id, String name, LocalDate date, String mbti) throws IOException {
-        validate(name, date, mbti);
+        Friend friend = validatedFriend(id, name, date, mbti);
         int index = findIndex(id);
         if (index < 0) throw new IllegalArgumentException("친구를 찾을 수 없습니다.");
         Store updated = copy();
         // 친구를 새 객체로 교체하되 ID를 유지해 이름이 바뀌어도 같은 사람으로 식별한다.
-        updated.friends.set(index, new Friend(id, name.trim(), date, normalize(mbti)));
-        saveChanges(updated);
+        updated.friends.set(index, friend);
+        save(updated);
     }
 
     public void delete(int id) throws IOException {
@@ -115,9 +118,10 @@ public class FriendDataManager {
         if (index < 0) throw new IllegalArgumentException("친구를 찾을 수 없습니다.");
         Store updated = copy();
         updated.friends.remove(index);
-        saveChanges(updated);
+        save(updated);
     }
 
+    // ID는 고정되지만 목록에서의 위치는 삭제할 때 달라질 수 있다. 현재 위치를 찾아 반환하고, 없으면 -1을 반환한다.
     private int findIndex(int id) {
         for (int i = 0; i < store.friends.size(); i++) {
             if (store.friends.get(i).getId() == id) return i;
@@ -125,20 +129,16 @@ public class FriendDataManager {
         return -1;
     }
 
-    // 저장에 성공한 경우에만 메모리의 목록을 교체한다.
-    private void saveChanges(Store updated) throws IOException {
-        save(updated);
-        store = updated;
-    }
-
     private Store copy() {
         Store result = new Store(); result.nextId = store.nextId; result.friends = new ArrayList<>(store.friends); return result;
     }
-    private String normalize(String mbti) { return mbti == null || mbti.trim().isEmpty() ? null : MbtiDataManager.normalizeType(mbti); }
-    private void validate(String name, LocalDate date, String mbti) {
-        if (name == null || name.trim().isEmpty()) throw new IllegalArgumentException("이름이 필요합니다.");
+    // 등록과 수정 모두 입력값을 한 번 정리한 뒤, 검사한 값 그대로 친구 객체를 만든다.
+    private Friend validatedFriend(int id, String name, LocalDate date, String mbti) {
+        String cleanName = name == null ? "" : name.trim();
+        if (cleanName.isEmpty()) throw new IllegalArgumentException("이름이 필요합니다.");
         if (date != null && (date.getYear() < 1 || date.getYear() > 9999)) throw new IllegalArgumentException("생년월일을 확인해 주세요.");
-        String normalized = normalize(mbti);
-        if (normalized != null && !mbtiData.isValidType(normalized)) throw new IllegalArgumentException("올바른 MBTI가 아닙니다.");
+        String type = MbtiDataManager.normalizeType(mbti);
+        if (!type.isEmpty() && !mbtiData.hasNormalizedType(type)) throw new IllegalArgumentException("올바른 MBTI가 아닙니다.");
+        return new Friend(id, cleanName, date, type.isEmpty() ? null : type);
     }
 }

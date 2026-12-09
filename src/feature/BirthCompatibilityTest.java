@@ -4,6 +4,7 @@ package feature;
 import java.time.LocalDate;
 import java.time.format.DateTimeFormatter;
 
+// 각 사람의 생년월일을 여덟 숫자로 풀어, 이름 궁합과 같은 방식으로 두 배열을 합쳐 점수를 구한다.
 public class BirthCompatibilityTest extends CompatibilityTest {
     @Override
     public CompatibilityResult calculate(Person a, Person b) {
